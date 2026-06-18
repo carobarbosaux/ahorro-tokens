@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playbook: uso eficiente de Claude Code</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  :root {
+    --white: #FFFFFF;
+    --black: #111111;
+    --text-primary: #1A1A1A;
+    --text-secondary: #666666;
+    --text-muted: #9A9A9A;
+
+    --gray-01: #F8F8F8;
+    --gray-02: #F4F4F4;
+    --gray-03: #ECECEC;
+    --gray-04: #E0E0E0;
+    --gray-05: #C8C8C8;
+    --gray-06: #8A8A8A;
+    --gray-07: #4A4A4A;
+
+    --red-primary: #AF2630;
+    --red-strong: #AE2430;
+    --red-dark: #821B24;
+    --red-medium: #C64A55;
+    --red-soft: #E9A9AF;
+    --red-light: #F3D3D7;
+    --red-extra-light: #FAE8EA;
+
+    --navy: #0A2F6B;
+    --blue: #3478F6;
+    --cyan: #54DDE1;
+    --success: #47B172;
+    --warning: #F1C21B;
+    --error: #FF6262;
+
+    --font-primary: "Proeduca Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--white);
+    color: var(--text-primary);
+    font-family: var(--font-primary);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Layout shell ---------- */
+  .shell {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 760px);
+    justify-content: center;
+    gap: 56px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 24px 120px;
+  }
+
+  @media (max-width: 920px) {
+    .shell { grid-template-columns: 1fr; }
+    nav.toc { display: none; }
+  }
+
+  /* ---------- Sidebar nav ---------- */
+  nav.toc {
+    position: sticky;
+    top: 48px;
+    align-self: start;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    padding-right: 8px;
+  }
+
+  nav.toc .toc-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 14px;
+  }
+
+  nav.toc a {
+    display: block;
+    font-size: 14px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 7px 10px;
+    border-radius: 8px;
+    margin-bottom: 1px;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  nav.toc a:hover {
+    background: var(--gray-01);
+    color: var(--text-primary);
+  }
+
+  nav.toc a.active {
+    color: var(--red-strong);
+    background: var(--red-extra-light);
+    font-weight: 600;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    margin-bottom: 8px;
+  }
+
+  .hero .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--red-strong);
+    background: var(--red-extra-light);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 {
+    font-size: 40px;
+    line-height: 1.15;
+    font-weight: 700;
+    margin: 0 0 12px;
+    border: none;
+    padding: 0;
+  }
+
+  .hero .lede {
+    font-size: 17px;
+    color: var(--text-secondary);
+    margin: 0 0 28px;
+    max-width: 620px;
+  }
+
+  /* ---------- Master rule callout (KPI-style) ---------- */
+  .master-rule {
+    background: var(--gray-02);
+    border: 1px solid var(--gray-04);
+    border-radius: 16px;
+    padding: 28px 28px;
+    margin: 0 0 44px;
+  }
+
+  .master-rule .label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 10px;
+  }
+
+  .master-rule p {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+
+  .master-rule p::before { content: "“"; color: var(--red-strong); }
+  .master-rule p::after { content: "”"; color: var(--red-strong); }
+
+  /* ---------- Content typography ---------- */
+  #content h2 {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 56px 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--gray-03);
+    scroll-margin-top: 24px;
+  }
+
+  #content h2:first-of-type { margin-top: 0; }
+
+  #content h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 32px 0 12px;
+    color: var(--text-primary);
+    scroll-margin-top: 24px;
+  }
+
+  #content p { margin: 0 0 14px; color: var(--text-primary); }
+
+  #content ul, #content ol { margin: 0 0 16px; padding-left: 22px; }
+  #content li { margin-bottom: 6px; }
+
+  #content strong { color: var(--text-primary); font-weight: 700; }
+
+  #content a { color: var(--blue); text-decoration: none; border-bottom: 1px solid var(--red-soft); }
+  #content a:hover { border-bottom-color: var(--red-strong); }
+
+  /* code */
+  #content code {
+    background: var(--gray-02);
+    border: 1px solid var(--gray-03);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 0.88em;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    color: var(--red-dark);
+  }
+
+  #content pre {
+    background: var(--gray-01);
+    border: 1px solid var(--gray-04);
+    border-radius: 16px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    margin: 0 0 20px;
+  }
+
+  #content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text-primary);
+  }
+
+  /* tables */
+  #content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 22px;
+    font-size: 14.5px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--gray-04);
+  }
+
+  #content th, #content td {
+    border-bottom: 1px solid var(--gray-03);
+    padding: 11px 16px;
+    text-align: left;
+  }
+
+  #content th {
+    background: var(--gray-02);
+    font-weight: 700;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  #content tr:last-child td { border-bottom: none; }
+  #content tr:hover td { background: var(--gray-01); }
+
+  /* blockquote -> callout */
+  #content blockquote {
+    margin: 24px 0;
+    padding: 16px 20px;
+    background: var(--red-extra-light);
+    border-radius: 16px;
+    color: var(--red-dark);
+    font-weight: 600;
+  }
+
+  #content blockquote p { margin: 0; color: var(--red-dark); }
+
+  #content hr {
+    border: none;
+    border-top: 1px solid var(--gray-03);
+    margin: 8px 0 8px;
+  }
+
+  /* Wrap each H2 section visually like a content card group */
+  #content { padding-top: 4px; }
+
+  /* ---------- Card grids ---------- */
+  .card-grid {
+    display: grid;
+    gap: 14px;
+    margin: 0 0 22px;
+  }
+  .card-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .card-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+  @media (max-width: 640px) {
+    .card-grid.cols-2, .card-grid.cols-3 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--gray-01);
+    border: 1px solid var(--gray-04);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+
+  .card .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--red-strong);
+    margin: 0 0 6px;
+  }
+
+  .card .card-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 8px;
+  }
+
+  .card p:last-child { margin: 0; }
+  .card p { font-size: 14px; color: var(--text-primary); }
+
+  /* antipattern cards: numbered badge + text in a row */
+  .card.antipattern {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .badge-num {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--red-extra-light);
+    color: var(--red-strong);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* ---------- Checklist ---------- */
+  ul.checklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  ul.checklist li {
+    display: flex;
+    gap: 9px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--gray-03);
+    font-size: 14px;
+  }
+  ul.checklist li:last-child { border-bottom: none; padding-bottom: 0; }
+  ul.checklist li::before {
+    content: "✓";
+    color: var(--success);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ---------- Timeline (numbered steps with connecting line) ---------- */
+  ol.timeline {
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 0;
+  }
+  ol.timeline li {
+    position: relative;
+    padding-left: 34px;
+    padding-bottom: 16px;
+  }
+  ol.timeline li::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 21px;
+    bottom: -4px;
+    width: 1px;
+    background: var(--gray-04);
+  }
+  ol.timeline li:last-child { padding-bottom: 0; }
+  ol.timeline li:last-child::before { display: none; }
+  ol.timeline .step-num {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: var(--red-strong);
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  ol.timeline .step-text { font-size: 14.5px; padding-top: 1px; }
+
+  /* ---------- Stat callout (single inline highlight) ---------- */
+  .stat-line {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    background: var(--gray-02);
+    border-left: 3px solid var(--red-strong);
+    border-radius: 0 10px 10px 0;
+    padding: 10px 16px;
+    margin: 0 0 16px;
+  }
+  .stat-line .stat-num {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--red-strong);
+  }
+  .stat-line .stat-label {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+
+  footer.page-footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--gray-03);
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  #loading {
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* scrollbar for sidebar (webkit) */
+  nav.toc::-webkit-scrollbar { width: 6px; }
+  nav.toc::-webkit-scrollbar-thumb { background: var(--gray-04); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="toc" id="toc">
+    <p class="toc-label">Contenido</p>
+  </nav>
+
+  <main>
+    <div class="hero">
+      <span class="eyebrow">Proeduca · IA &amp; Plataforma</span>
+      <h1>Playbook: uso eficiente de Claude Code</h1>
+      <p class="lede">Versión condensada y operativa de la guía de ahorro de tokens. Pensada para consulta rápida durante el trabajo diario con Claude Code.</p>
+    </div>
+
+    <div class="master-rule">
+      <p class="label">Regla maestra</p>
+      <p>Claude debe recibir el contexto justo para resolver la tarea, no todo el proyecto ni toda la historia del sprint.</p>
+    </div>
+
+    <div id="content"><p id="loading">Cargando contenido…</p></div>
+
+    <footer class="page-footer">Basado en "Claude Code Token Savings Guide.md" · Estilo aplicado según style-guide.md de Proeduca</footer>
+  </main>
+</div>
+
+<script>
+  fetch('PLAYBOOK.md')
+    .then(r => {
+      if (!r.ok) throw new Error('No se pudo cargar PLAYBOOK.md (status ' + r.status + ')');
+      return r.text();
+    })
+    .then(md => {
+      // Drop the first H1 and the master-rule blockquote line already rendered in the hero
+      const lines = md.split('\n');
+      let startIdx = 0;
+      // skip leading title/quote block until first "---"
+      const firstSep = lines.findIndex(l => l.trim() === '---');
+      if (firstSep !== -1) startIdx = firstSep + 1;
+      const trimmed = lines.slice(startIdx).join('\n');
+
+      document.getElementById('content').innerHTML = marked.parse(trimmed);
+      buildTOC();
+      observeActiveSection();
+    })
+    .catch(e => {
+      document.getElementById('content').innerHTML = '<p style="color:#AE2430">Error cargando PLAYBOOK.md: ' + e.message + '. Sirve este archivo vía HTTP (no file://) desde la misma carpeta.</p>';
+    });
+
+  function slugify(text) {
+    return text.toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^\w\s-]/g, '')
+      .trim().replace(/\s+/g, '-');
+  }
+
+  function buildTOC() {
+    const toc = document.getElementById('toc');
+    const headings = document.querySelectorAll('#content h2');
+    headings.forEach(h => {
+      const id = slugify(h.textContent);
+      h.id = id;
+      const a = document.createElement('a');
+      a.href = '#' + id;
+      a.textContent = h.textContent.replace(/^\d+\.\s*/, '');
+      toc.appendChild(a);
+    });
+  }
+
+  function observeActiveSection() {
+    const links = document.querySelectorAll('nav.toc a');
+    const headings = document.querySelectorAll('#content h2');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          links.forEach(l => l.classList.remove('active'));
+          const link = document.querySelector('nav.toc a[href="#' + entry.target.id + '"]');
+          if (link) link.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-10% 0px -75% 0px' });
+    headings.forEach(h => observer.observe(h));
+  }
+</script>
+</body>
+</html>
