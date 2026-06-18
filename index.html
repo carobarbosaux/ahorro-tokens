@@ -78,6 +78,12 @@
     padding-right: 8px;
   }
 
+  nav.toc .toc-logo {
+    height: 18px;
+    margin-bottom: 24px;
+    display: block;
+  }
+
   nav.toc .toc-label {
     font-size: 12px;
     font-weight: 600;
@@ -177,8 +183,6 @@
     font-size: 26px;
     font-weight: 700;
     margin: 56px 0 18px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--gray-03);
     scroll-margin-top: 24px;
   }
 
@@ -187,7 +191,9 @@
   #content h3 {
     font-size: 18px;
     font-weight: 700;
-    margin: 32px 0 12px;
+    margin: 40px 0 14px;
+    padding-top: 20px;
+    border-top: 1px solid var(--gray-03);
     color: var(--text-primary);
     scroll-margin-top: 24px;
   }
@@ -271,6 +277,12 @@
 
   #content blockquote p { margin: 0; color: var(--red-dark); }
 
+  #content blockquote:last-of-type {
+    background: var(--black);
+    color: var(--white);
+  }
+  #content blockquote:last-of-type p { color: var(--white); }
+
   #content hr {
     border: none;
     border-top: 1px solid var(--gray-03);
@@ -326,6 +338,19 @@
     gap: 10px;
   }
 
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .tag-avoid { background: var(--red-extra-light); color: var(--red-strong); }
+  .tag-good { background: var(--gray-02); color: var(--gray-07); }
+
   .badge-num {
     flex-shrink: 0;
     display: inline-flex;
@@ -338,6 +363,72 @@
     color: var(--red-strong);
     font-size: 12px;
     font-weight: 700;
+  }
+
+  /* ---------- Comparison grid (side-by-side model/option comparison) ---------- */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    margin: 0 0 22px;
+    border: 1px solid var(--gray-04);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .compare-col {
+    padding: 18px 18px 20px;
+    border-left: 1px solid var(--gray-04);
+  }
+  .compare-col:first-child { border-left: none; }
+
+  .compare-col .compare-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--red-strong);
+    margin: 0 0 4px;
+  }
+
+  .compare-col .compare-tagline {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 0 0 14px;
+    min-height: 34px;
+  }
+
+  .compare-col .compare-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 14px 0 6px;
+  }
+  .compare-col .compare-label:first-of-type { margin-top: 0; }
+
+  .compare-col ul.compare-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .compare-col ul.compare-list li {
+    font-size: 13.5px;
+    color: var(--text-primary);
+    padding: 4px 0;
+  }
+
+  .compare-col p.compare-note {
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.5;
+  }
+  .compare-col p.compare-note.is-avoid { color: var(--red-dark); }
+  .compare-col p.compare-note.is-good { color: var(--text-primary); }
+
+  @media (max-width: 720px) {
+    .compare-grid { grid-template-columns: 1fr; }
+    .compare-col { border-left: none; border-top: 1px solid var(--gray-04); }
+    .compare-col:first-child { border-top: none; }
   }
 
   /* ---------- Checklist ---------- */
@@ -406,8 +497,8 @@
     align-items: baseline;
     gap: 10px;
     background: var(--gray-02);
-    border-left: 3px solid var(--red-strong);
-    border-radius: 0 10px 10px 0;
+    border: 1px solid var(--gray-04);
+    border-radius: 10px;
     padding: 10px 16px;
     margin: 0 0 16px;
   }
@@ -443,6 +534,7 @@
 
 <div class="shell">
   <nav class="toc" id="toc">
+    <img class="toc-logo" src="logo-proeduca.svg" alt="Proeduca">
     <p class="toc-label">Contenido</p>
   </nav>
 
@@ -450,17 +542,17 @@
     <div class="hero">
       <span class="eyebrow">Proeduca · IA &amp; Plataforma</span>
       <h1>Playbook: uso eficiente de Claude Code</h1>
-      <p class="lede">Versión condensada y operativa de la guía de ahorro de tokens. Pensada para consulta rápida durante el trabajo diario con Claude Code.</p>
+      <p class="lede">Una guía práctica para decidir modelo, esfuerzo, sesión y contexto en el trabajo diario con Claude Code — para los equipos Dev, IT, IA, QA y Plataforma de PROEDUCA.</p>
     </div>
 
     <div class="master-rule">
-      <p class="label">Regla maestra</p>
-      <p>Claude debe recibir el contexto justo para resolver la tarea, no todo el proyecto ni toda la historia del sprint.</p>
+      <p class="label">Idea central</p>
+      <p>Claude debe recibir el contexto justo para resolver bien la tarea, no todo el proyecto ni toda la historia del sprint.</p>
     </div>
 
     <div id="content"><p id="loading">Cargando contenido…</p></div>
 
-    <footer class="page-footer">Basado en "Claude Code Token Savings Guide.md" · Estilo aplicado según style-guide.md de Proeduca</footer>
+    <footer class="page-footer">Playbook interno de PROEDUCA</footer>
   </main>
 </div>
 
