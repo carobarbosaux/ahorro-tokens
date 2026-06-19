@@ -33,6 +33,7 @@
     --blue: #3478F6;
     --cyan: #54DDE1;
     --success: #47B172;
+    --success-dark: #2E7D4F;
     --warning: #F1C21B;
     --error: #FF6262;
 
@@ -120,19 +121,6 @@
     margin-bottom: 8px;
   }
 
-  .hero .eyebrow {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--red-strong);
-    background: var(--red-extra-light);
-    padding: 5px 12px;
-    border-radius: 999px;
-    margin-bottom: 18px;
-  }
-
   .hero h1 {
     font-size: 40px;
     line-height: 1.15;
@@ -175,14 +163,15 @@
     line-height: 1.4;
   }
 
-  .master-rule p::before { content: "“"; color: var(--red-strong); }
-  .master-rule p::after { content: "”"; color: var(--red-strong); }
+  .master-rule p:not(.label)::before { content: "“"; color: var(--red-strong); }
+  .master-rule p:not(.label)::after { content: "”"; color: var(--red-strong); }
 
   /* ---------- Content typography ---------- */
   #content h2 {
     font-size: 26px;
     font-weight: 700;
     margin: 56px 0 18px;
+    color: var(--red-strong);
     scroll-margin-top: 24px;
   }
 
@@ -269,13 +258,14 @@
   #content blockquote {
     margin: 24px 0;
     padding: 16px 20px;
-    background: var(--red-extra-light);
+    background: var(--gray-01);
+    border: 1px solid var(--red-strong);
     border-radius: 16px;
-    color: var(--red-dark);
-    font-weight: 600;
+    color: var(--text-primary);
+    font-weight: 500;
   }
 
-  #content blockquote p { margin: 0; color: var(--red-dark); }
+  #content blockquote p { margin: 0; color: var(--text-primary); }
 
   #content blockquote:last-of-type {
     background: var(--black);
@@ -312,11 +302,12 @@
     padding: 16px 18px;
   }
 
-  .card .card-title {
-    font-size: 13px;
+  #content .card .card-title {
+    font-size: 16px;
     font-weight: 700;
     color: var(--red-strong);
-    margin: 0 0 6px;
+    margin: 0 0 8px;
+    line-height: 1.3;
   }
 
   .card .card-meta {
@@ -349,7 +340,25 @@
     border-radius: 999px;
   }
   .tag-avoid { background: var(--red-extra-light); color: var(--red-strong); }
-  .tag-good { background: var(--gray-02); color: var(--gray-07); }
+  .tag-good { background: #E3F3E9; color: var(--success-dark); }
+
+  /* "Recomendado" reads as the important signal; the command name next to it is secondary */
+  .tag-recommended {
+    background: var(--red-strong);
+    color: var(--white);
+    font-size: 11.5px;
+  }
+
+  /* Command names in card titles inherited a tiny 0.88em-of-13px size plus bold weight
+     from .card-title — unreadable. Set an absolute size and a lighter weight instead. */
+  #content .card-title code {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    background: var(--gray-02);
+    border: 1px solid var(--gray-03);
+    padding: 3px 8px;
+  }
 
   .badge-num {
     flex-shrink: 0;
@@ -369,31 +378,37 @@
   .compare-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 0;
+    grid-template-rows: repeat(8, auto);
+    gap: 16px;
     margin: 0 0 22px;
-    border: 1px solid var(--gray-04);
-    border-radius: 14px;
-    overflow: hidden;
   }
 
   .compare-col {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    row-gap: 0;
     padding: 18px 18px 20px;
-    border-left: 1px solid var(--gray-04);
+    border: 1px solid var(--gray-04);
+    border-radius: 14px;
   }
-  .compare-col:first-child { border-left: none; }
 
-  .compare-col .compare-name {
-    font-size: 15px;
-    font-weight: 700;
+  #content .compare-col .compare-name {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
     color: var(--red-strong);
-    margin: 0 0 4px;
+    margin: 0;
+    align-self: start;
   }
 
   .compare-col .compare-tagline {
     font-size: 13px;
     color: var(--text-secondary);
-    margin: 0 0 14px;
-    min-height: 34px;
+    margin: 4px 0 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--gray-04);
+    align-self: start;
   }
 
   .compare-col .compare-label {
@@ -402,14 +417,18 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--text-muted);
-    margin: 14px 0 6px;
+    margin: 14px 0 0;
+    align-self: end;
+    padding-top: 14px;
+    border-top: 1px solid var(--gray-04);
   }
-  .compare-col .compare-label:first-of-type { margin-top: 0; }
+  .compare-col .compare-tagline + .compare-label { margin-top: 0; padding-top: 0; border-top: none; }
 
   .compare-col ul.compare-list {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 6px 0 0;
+    align-self: start;
   }
   .compare-col ul.compare-list li {
     font-size: 13.5px;
@@ -419,16 +438,16 @@
 
   .compare-col p.compare-note {
     font-size: 13px;
-    margin: 0;
+    margin: 6px 0 0;
     line-height: 1.5;
+    align-self: start;
   }
   .compare-col p.compare-note.is-avoid { color: var(--red-dark); }
-  .compare-col p.compare-note.is-good { color: var(--text-primary); }
+  .compare-col p.compare-note.is-good { color: var(--success-dark); }
 
   @media (max-width: 720px) {
-    .compare-grid { grid-template-columns: 1fr; }
-    .compare-col { border-left: none; border-top: 1px solid var(--gray-04); }
-    .compare-col:first-child { border-top: none; }
+    .compare-grid { grid-template-columns: 1fr; grid-template-rows: none; }
+    .compare-col { grid-row: auto; grid-template-rows: none; }
   }
 
   /* ---------- Checklist ---------- */
@@ -540,7 +559,6 @@
 
   <main>
     <div class="hero">
-      <span class="eyebrow">Proeduca · IA &amp; Plataforma</span>
       <h1>Playbook: uso eficiente de Claude Code</h1>
       <p class="lede">Una guía práctica para decidir modelo, esfuerzo, sesión y contexto en el trabajo diario con Claude Code — para los equipos Dev, IT, IA, QA y Plataforma de PROEDUCA.</p>
     </div>

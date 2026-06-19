@@ -159,19 +159,19 @@ Hay cinco herramientas para esto, y cada una resuelve un problema distinto — n
 
 <div class="card-grid cols-2">
   <div class="card">
-    <p class="card-title"><span class="tag tag-good">Recomendado</span> <code>/rename</code></p>
+    <p class="card-title"><span class="tag tag-recommended">Recomendado</span> <code>/rename</code></p>
     <p>Trazabilidad antes de cerrar o limpiar una sesión. <code>/rename fix-selection-alerts</code> te permite recuperarla después sin adivinar cuál era cuál en una lista de conversaciones sin nombre.</p>
   </div>
   <div class="card">
-    <p class="card-title"><span class="tag tag-good">Recomendado</span> <code>/clear</code></p>
+    <p class="card-title"><span class="tag tag-recommended">Recomendado</span> <code>/clear</code></p>
     <p>La opción preferida al cambiar de feature o cuando la sesión ya no necesita conservar el historial. Si ya no necesitas el contexto anterior, no lo compactes: límpialo.</p>
   </div>
   <div class="card">
-    <p class="card-title"><span class="tag tag-good">Recomendado</span> <code>/rewind</code></p>
+    <p class="card-title"><span class="tag tag-recommended">Recomendado</span> <code>/rewind</code></p>
     <p>Para cuando Claude se fue por un camino equivocado y seguir corrigiendo encima del error solo añade ruido. Si tras 2-3 respuestas sigue mal, vuelve al punto anterior y replantea.</p>
   </div>
   <div class="card">
-    <p class="card-title"><span class="tag tag-good">Recomendado</span> <code>/btw</code></p>
+    <p class="card-title"><span class="tag tag-recommended">Recomendado</span> <code>/btw</code></p>
     <p>Pregunta puntual sobre lo que Claude ya sabe de la sesión actual, sin tocar herramientas ni archivos y sin que la pregunta ni la respuesta queden en el historial principal. Útil para una duda rápida que no debería inflar el contexto ni justificar un subagente.</p>
   </div>
 </div>
